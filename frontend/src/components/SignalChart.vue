@@ -17,7 +17,7 @@ const store = useCanBusStore();
 const chartRef = ref<InstanceType<typeof VChart> | null>(null);
 
 const chartOption = computed(() => {
-  const signalEntries = Array.from(store.signals.entries());
+  const signalEntries = Array.from(store.filteredSignals.entries());
 
   const colors = ['#06b6d4', '#22c55e', '#ef4444', '#eab308', '#a855f7'];
   const series = signalEntries.map(([name, sig], idx) => ({
@@ -91,7 +91,7 @@ const chartOption = computed(() => {
     <div class="px-4 py-2 bg-gray-800 border-b border-gray-700 flex items-center justify-between">
       <h3 class="text-sm font-semibold text-gray-300">信号趋势图</h3>
       <span class="text-xs text-gray-500">
-        {{ store.signals.size }} 个信号活跃
+        {{ store.filteredSignals.size }} / {{ store.signals.size }} 个信号
       </span>
     </div>
     <div class="flex-1 p-2">
@@ -103,8 +103,8 @@ const chartOption = computed(() => {
         style="min-height: 200px;"
       />
     </div>
-    <div v-if="store.signals.size === 0" class="absolute inset-0 flex items-center justify-center pointer-events-none">
-      <p class="text-gray-600 text-sm">等待信号数据...</p>
+    <div v-if="store.filteredSignals.size === 0" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <p class="text-gray-600 text-sm">{{ store.signals.size > 0 ? '无匹配信号' : '等待信号数据...' }}</p>
     </div>
   </div>
 </template>

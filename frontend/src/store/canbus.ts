@@ -11,6 +11,8 @@ export const useCanBusStore = defineStore('canbus', () => {
   const dbcMessages = ref<Map<number, DbcMessage>>(new Map());
   const filterId = ref('');
   const filterText = ref('');
+  const filterDirection = ref<'ALL' | 'RX' | 'TX'>('ALL');
+  const filterSignal = ref('');
   const isCapturing = ref(false);
   const pollInterval = ref<number | null>(null);
 
@@ -26,11 +28,25 @@ export const useCanBusStore = defineStore('canbus', () => {
   const filteredFrames = computed(() => {
     let result = frames.value;
 
+    if (filterDirection.value !== 'ALL') {
+      result = result.filter(f => f.direction === filterDirection.value);
+    }
+
     if (filterId.value.trim()) {
       const idFilter = filterId.value.trim().toLowerCase().replace(/^0x/, '');
       result = result.filter(f =>
         f.arbitrationId.toString(16).toLowerCase().includes(idFilter)
       );
+    }
+
+    if (filterSignal.value.trim()) {
+      const signalFilter = filterSignal.value.trim().toLowerCase();
+      result = result.filter(f => {
+        for (const key of Object.keys(f.decoded)) {
+          if (key.toLowerCase().includes(signalFilter)) return true;
+        }
+        return false;
+      });
     }
 
     if (filterText.value.trim()) {
@@ -47,6 +63,39 @@ export const useCanBusStore = defineStore('canbus', () => {
 
     return result;
   });
+
+  const filteredSignals = computed(() => {
+    const result = new Map<string, { name: string; data: { time: number; value: number }[] }>();
+    const signalFilter = filterSignal.value.trim().toLowerCase();
+    const textFilter = filterText.value.trim().toLowerCase();
+
+    for (const [name, sig] of signals.value.entries()) {
+      const nameLower = name.toLowerCase();
+      const matchSignal = !signalFilter || nameLower.includes(signalFilter);
+      const matchText = !textFilter || nameLower.includes(textFilter);
+      if (matchSignal && matchText) {
+        result.set(name, sig);
+      }
+    }
+
+    return result;
+  });
+
+  const hasActiveFilters = computed(() => {
+    return (
+      filterDirection.value !== 'ALL' ||
+      filterId.value.trim() !== '' ||
+      filterSignal.value.trim() !== '' ||
+      filterText.value.trim() !== ''
+    );
+  });
+
+  function clearFilters() {
+    filterDirection.value = 'ALL';
+    filterId.value = '';
+    filterSignal.value = '';
+    filterText.value = '';
+  }
 
   const busLoadPercent = computed(() => {
     return busStats.value.busLoad.toFixed(1);
@@ -202,12 +251,17 @@ export const useCanBusStore = defineStore('canbus', () => {
     dbcMessages,
     filterId,
     filterText,
+    filterDirection,
+    filterSignal,
     busStats,
     isCapturing,
     filteredFrames,
+    filteredSignals,
+    hasActiveFilters,
     busLoadPercent,
     addFrame,
     clearFrames,
+    clearFilters,
     loadMockDbc,
     parseAndLoadDbc,
     startCapture,

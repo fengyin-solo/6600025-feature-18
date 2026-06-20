@@ -81,14 +81,53 @@ function getSignalUnit(name: string): string {
       </div>
     </div>
 
-    <!-- Search Input -->
-    <div class="px-4 py-2 bg-gray-800 border-b border-gray-700">
-      <input
-        v-model="store.filterText"
-        type="text"
-        placeholder="搜索 CAN ID 或信号名称..."
-        class="w-full px-3 py-1.5 bg-gray-900 border border-gray-600 rounded text-gray-100 text-sm placeholder-gray-500 focus:outline-none focus:border-cyan-500"
-      />
+    <!-- Filter Panel -->
+    <div class="px-4 py-3 bg-gray-800 border-b border-gray-700 space-y-2">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-medium text-gray-400">筛选条件</span>
+        <button
+          v-if="store.hasActiveFilters"
+          @click="store.clearFilters()"
+          class="text-xs text-cyan-400 hover:text-cyan-300 transition-colors"
+        >
+          一键清空
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <!-- Direction Filter -->
+        <select
+          v-model="store.filterDirection"
+          class="px-3 py-1.5 bg-gray-900 border border-gray-600 rounded text-gray-100 text-sm focus:outline-none focus:border-cyan-500"
+        >
+          <option value="ALL">全部方向</option>
+          <option value="RX">仅 RX</option>
+          <option value="TX">仅 TX</option>
+        </select>
+
+        <!-- CAN ID Filter -->
+        <input
+          v-model="store.filterId"
+          type="text"
+          placeholder="CAN ID (如 7DF)"
+          class="w-32 px-3 py-1.5 bg-gray-900 border border-gray-600 rounded text-gray-100 text-sm placeholder-gray-500 focus:outline-none focus:border-cyan-500"
+        />
+
+        <!-- Signal Name Filter -->
+        <input
+          v-model="store.filterSignal"
+          type="text"
+          placeholder="信号名称"
+          class="w-32 px-3 py-1.5 bg-gray-900 border border-gray-600 rounded text-gray-100 text-sm placeholder-gray-500 focus:outline-none focus:border-cyan-500"
+        />
+
+        <!-- Keyword Search -->
+        <input
+          v-model="store.filterText"
+          type="text"
+          placeholder="关键词搜索..."
+          class="flex-1 min-w-32 px-3 py-1.5 bg-gray-900 border border-gray-600 rounded text-gray-100 text-sm placeholder-gray-500 focus:outline-none focus:border-cyan-500"
+        />
+      </div>
     </div>
 
     <!-- Frame Table -->
